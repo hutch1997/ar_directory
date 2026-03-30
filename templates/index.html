@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Invoices — AR Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>INVOICES</h1>
+  <span class="sub">{{ invoices|length }} result{{ 's' if invoices|length != 1 }}</span>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-label">Total Outstanding</div>
+    <div class="stat-value accent">${{ "{:,.2f}".format(total_outstanding) }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Overdue Invoices</div>
+    <div class="stat-value {{ 'danger' if overdue_count > 0 else '' }}">{{ overdue_count }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Paid / Cleared</div>
+    <div class="stat-value">{{ paid_count }}</div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<form method="get" action="{{ url_for('index') }}">
+  <div class="toolbar">
+    <input
+      class="search-input"
+      type="text"
+      name="q"
+      value="{{ search }}"
+      placeholder="Search company, invoice #..."
+    />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search or status_filter %}
+      <a href="{{ url_for('index') }}" class="filter-btn">✕ Clear</a>
+    {% endif %}
+
+    <!-- Status filters -->
+    <div style="margin-left:auto; display:flex; gap:0.5rem;">
+      <a href="{{ url_for('index', q=search) }}"
+         class="filter-btn {{ 'active' if not status_filter }}">All</a>
+      <a href="{{ url_for('index', q=search, status='open') }}"
+         class="filter-btn {{ 'active' if status_filter == 'open' }}">Open</a>
+      <a href="{{ url_for('index', q=search, status='overdue') }}"
+         class="filter-btn {{ 'active' if status_filter == 'overdue' }}">Overdue</a>
+      <a href="{{ url_for('index', q=search, status='paid') }}"
+         class="filter-btn {{ 'active' if status_filter == 'paid' }}">Paid</a>
+    </div>
+  </div>
+</form>
+
+<!-- Table -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Invoice #</th>
+        <th>Company</th>
+        <th>Order #</th>
+        <th>Date Created</th>
+        <th>Due Date</th>
+        <th>Amount Due</th>
+        <th>Balance</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr class="{{ 'overdue' if inv.is_overdue }}"
+          onclick="window.location='{{ url_for('invoice_detail', invoice_id=inv.id) }}'">
+        <td class="mono">{{ inv.invoice_number }}</td>
+        <td>{{ inv.company_name }}</td>
+        <td class="mono" style="color:var(--text-dim)">{{ inv.order_number or '—' }}</td>
+        <td class="mono">{{ inv.date_created.strftime('%b %d, %Y') if inv.date_created else '—' }}</td>
+        <td class="mono {{ 'danger' if inv.is_overdue else '' }}" style="color:{{ 'var(--danger)' if inv.is_overdue else 'inherit' }}">
+          {{ inv.due_date.strftime('%b %d, %Y') if inv.due_date else '—' }}
+        </td>
+        <td class="mono">${{ "{:,.2f}".format(inv.amount_due) }}</td>
+        <td class="mono" style="color:{{ 'var(--success)' if inv.balance <= 0 else ('var(--danger)' if inv.is_overdue else 'var(--accent)') }}">
+          ${{ "{:,.2f}".format(inv.balance) }}
+        </td>
+        <td>
+          <span class="badge badge-{{ inv.status }}">{{ inv.status }}</span>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" style="text-align:center; color:var(--text-dim); padding:3rem; font-family:var(--mono);">
+          No invoices found. <a href="{{ url_for('upload') }}" style="color:var(--accent);">Upload one →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

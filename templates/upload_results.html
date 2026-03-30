@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Upload Results — AR Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>UPLOAD RESULTS</h1>
+  <span class="sub">{{ results|length }} file{{ 's' if results|length != 1 }} processed</span>
+</div>
+
+<div class="card" style="max-width:600px; margin-bottom:1.5rem;">
+  <table style="width:100%">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Invoice #</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td class="mono" style="color:var(--text-dim); font-size:12px;">{{ r.file }}</td>
+        <td class="mono">{{ r.invoice if r.status == 'success' else '—' }}</td>
+        <td>
+          {% if r.status == 'success' %}
+            <span class="badge badge-paid">✓ Imported</span>
+          {% elif r.status == 'skipped' %}
+            <span class="badge badge-open">Skipped — {{ r.reason }}</span>
+          {% else %}
+            <span class="badge badge-overdue">Error — {{ r.reason }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div style="display:flex; gap:0.75rem;">
+  <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload More</a>
+  <a href="{{ url_for('index') }}" class="btn btn-ghost">View All Invoices</a>
+</div>
+{% endblock %}

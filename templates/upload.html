@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Upload Invoices — AR Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>UPLOAD INVOICES</h1>
+  <span class="sub">Single or bulk PDF import</span>
+</div>
+
+<div class="card" style="max-width: 560px;">
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('upload') }}">
+    <div class="form-group">
+      <label>Select PDF Files</label>
+      <input
+        type="file"
+        name="pdf_files"
+        accept=".pdf"
+        multiple
+        style="background:var(--bg); border:1px dashed var(--border); width:100%; padding:1.5rem; border-radius:3px; color:var(--text-dim); font-family:var(--mono); font-size:13px; cursor:pointer;"
+      />
+      <p style="color:var(--text-dim); font-size:11px; font-family:var(--mono); margin-top:0.5rem;">
+        Hold Ctrl / Cmd to select multiple files
+      </p>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Upload &amp; Extract</button>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost" style="margin-left:0.5rem;">Cancel</a>
+  </form>
+</div>
+{% endblock %}
